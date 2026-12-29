@@ -1,0 +1,8 @@
+{
+  "extensa": "../extensa",
+  "cuda": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.0",
+  "pcre2": "../dependencies/pcre2",
+  "openvino": "../dependencies/openvino/runtime/bin/intel64/Release",
+  "model": "../Qwen4-35B-A3B-abliterated-NVFP4-w3joe",
+  "draft": "../radixark-qwen4-dflash2"
+}

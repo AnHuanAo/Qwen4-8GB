@@ -1,0 +1,51 @@
+{
+  "kind": "candidate",
+  "model": "qwen4-35b-a3b-abliterated-nvfp4",
+  "hardware": {
+    "os": "Windows x64",
+    "gpu": "RTX 5060 Laptop",
+    "vram_gib": 8,
+    "ram_gib": 32
+  },
+  "gateway": {
+    "bind": "127.0.0.1",
+    "port": 18080,
+    "concurrency": 1,
+    "context_tokens": 262144,
+    "max_output_tokens": 49152
+  },
+  "engine": {
+    "kv": "NVFP4",
+    "snapshot_format_id": 2,
+    "snapshot_namespace": "qwen4-abliterated-nvfp4-kv2",
+    "data": "E2M1",
+    "scale": "E4M3",
+    "group_size": 16,
+    "qsa_index": "FP8",
+    "page_tokens": 1024,
+    "hot_pages_max": 96,
+    "host_pin_max_mib": 8192,
+    "memory_guard_mib": 3584,
+    "return_start_mib": 4096,
+    "return_stop_mib": 3840,
+    "cold_spill": true,
+    "draft": "DFlash2",
+    "spec_window": 6,
+    "relaxed": false,
+    "cpu_threads": 6,
+    "vram_headroom_mib": 640,
+    "npu_vision_requested": true,
+    "npu_precision": "fp16",
+    "npu_max_patches": 3200
+  },
+  "dsh": {
+    "contextWindow": 262144,
+    "maxTokens": 49152,
+    "compaction": {
+      "thresholdRatio": 0.7,
+      "headroomTokens": 4096,
+      "maxTokens": 32768
+    },
+    "calculated_threshold_tokens": 183500
+  }
+}

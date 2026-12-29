@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qwen4 · 推理统计</title>
+<style>
+:root{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:#f2f5f3;color:#1c3230;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{max-width:1050px;margin:auto;padding:5vw 24px}header,nav,.metrics{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-weight:620;letter-spacing:-.04em;font-size:clamp(1.8rem,5vw,2.6rem);margin:12px 0}
+h2{font-size:16px;margin:0 0 12px}p,small{color:#536965;line-height:1.7}b{font-weight:600}nav{margin:28px 0 14px}
+select,button,#state{background:white;border:1px solid #d6e2de;padding:9px 15px;border-radius:20px;font:inherit;color:inherit}
+button,select{cursor:pointer}button[aria-pressed=true]{background:#164c45;color:white;border-color:#164c45}
+.metrics{align-items:stretch}.metrics article,section{background:white;border-radius:18px;padding:24px;border:1px solid #dfe8e3}
+article{flex:1;min-width:240px}article strong{font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.05em;color:#087262}article+article strong{color:#235598}
+article p{display:flex;justify-content:space-between;border-top:1px solid #e5ebe9;padding-top:10px;margin:10px 0 0}section{margin:14px 0;overflow:auto}
+table{border-collapse:collapse;min-width:510px;width:100%;text-align:right;font-size:14px}th,td{padding:12px 7px;border-bottom:1px solid #e5ebe9}th:first-child,td:first-child{text-align:left}th{font-weight:500;color:#607672}a{color:#095d51}
+</style></head><body>
+<header><div><small>QWEN4 35B-A3B　/　NVFP4 KV　/　256K</small><h1>引擎速度统计</h1></div><span id="state" role="status">连接中</span></header>
+<nav><button id="session" aria-pressed="true">本次启动</button><button id="today" aria-pressed="false">今天</button><small id="summary"></small></nav>
+<div class="metrics"><article id="prefill"></article><article id="decode"></article></div>
+<section><h2>按输入长度查看</h2><table><thead><tr><th>输入范围</th><th>完成数</th><th>缓存复用</th><th>预填充 t/s</th><th>生成 t/s</th></tr></thead><tbody id="rows"></tbody></table></section>
+<p id="note"></p>
+<small>整体吞吐按有效 token 总数除以对应阶段累计秒数。峰值取完整请求最高值。预填充只计未复用输入。中位数仅本次启动显示。最后两行是独立子集，不与前三行累加。<br>仅统计通过本候选网关的推理请求，包含工具和摘要。预热、取消、失败不计入速度。<a href="/metrics">查看数值 JSON</a></small>
+<script>
+const $=id=>document.getElementById(id), fmt=v=>v==null?'—':Number(v).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
+let scope='session',latest
+const labels={lt64k:'少于 64K','64k_128k':'64K 至不足 128K',ge128k:'128K 及以上','150000_190000':'15 万至 19 万',new_ge4096:'新增 ≥ 4096'}
+function render(){
+ if(!latest)return
+ const d=latest[scope],g=d.groups
+ $('summary').textContent='已完成 '+d.complete+'　取消 '+d.cancelled+'　异常 '+(d.error+d.invalid+d.malformed)
+ for(const [k,name] of [['prefill','预填充 Prefill'],['decode','生成 Decode']]){
+  const s=g.all[k]
+  $(k).innerHTML='<h2>'+name+'</h2><strong>'+fmt(s.aggregate_tps)+'</strong>　t/s 整体吞吐<p>单次峰值<b>'+fmt(s.peak_tps)+'</b></p><p>中位数<b>'+fmt(s.median_tps)+'</b></p><p>有效样本<b>'+Number(s.samples)+'</b></p>'
+ }
+ $('rows').replaceChildren()
+ for(const [key,name] of Object.entries(labels)){
+  const r=g[key],tr=$('rows').insertRow()
+  for(const x of [name,r.replies,r.prompt?fmt(100*r.cached/r.prompt)+'%':'—',fmt(r.prefill.aggregate_tps),fmt(r.decode.aggregate_tps)])tr.insertCell().textContent=x
+ }
+ $('note').textContent=latest.save_failed?'统计写入失败，当前数据仅在内存中。':latest.date+'　·　'+latest.engine_sha256.slice(0,12)
+}
+for(const id of ['session','today'])$(id).onclick=()=>{scope=id;for(const key of ['session','today'])$(key).setAttribute('aria-pressed',String(scope===key));render()}
+async function tick(){
+ try{
+  const r=await fetch('/metrics',{cache:'no-store'});if(!r.ok)throw Error()
+  latest=await r.json();$('state').textContent=latest.recovering?'正在恢复':latest.in_flight?'推理中':'空闲';render()
+ }catch{$('state').textContent='连接中断'}
+ setTimeout(tick,2500)
+}tick()
+</script></body></html>

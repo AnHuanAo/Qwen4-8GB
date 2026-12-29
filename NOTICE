@@ -1,0 +1,10 @@
+Qwen4-8GB
+Copyright 2026 AnHuanAo and Qwen4-8GB contributors
+
+This distribution includes modifications to Extensa, copyright 2026
+dialectmaterial. The complete original notice and license are included
+in engine/NOTICE and engine/LICENSE.
+
+The Pulse gateway adapts local integration code for Strata. The Strata
+copyright and MIT permission notice are in third-party/Strata-MIT.txt.
+See THIRD_PARTY.md for the scope of the changes and external components.
